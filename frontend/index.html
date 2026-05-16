@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DIP Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:       #0a0a0c;
+    --surface:  #111115;
+    --panel:    #16161c;
+    --border:   #2a2a35;
+    --accent:   #c8f065;
+    --accent2:  #6580f0;
+    --accent3:  #f06580;
+    --text:     #e8e8f0;
+    --muted:    #6b6b80;
+    --radius:   6px;
+    --mono:     'Space Mono', monospace;
+    --display:  'Syne', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 13px;
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── TOP BAR ── */
+  .topbar {
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    height: 52px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    gap: 16px;
+    flex-shrink: 0;
+  }
+  .logo {
+    font-family: var(--display);
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+  .logo span { color: var(--muted); }
+  .topbar-mid {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .cat-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 5px 12px;
+    border-radius: 99px;
+    font-family: var(--mono);
+    font-size: 11px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all .15s;
+  }
+  .cat-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .cat-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #0a0a0c;
+    font-weight: 700;
+  }
+
+  .topbar-right { display: flex; gap: 8px; align-items: center; }
+  .upload-btn {
+    background: var(--accent);
+    color: #0a0a0c;
+    border: none;
+    padding: 7px 16px;
+    border-radius: var(--radius);
+    font-family: var(--display);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: .5px;
+    transition: opacity .15s;
+  }
+  .upload-btn:hover { opacity: .85; }
+  .download-btn {
+    background: none;
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 7px 14px;
+    border-radius: var(--radius);
+    font-family: var(--mono);
+    font-size: 11px;
+    cursor: pointer;
+    transition: all .15s;
+    display: none;
+  }
+  .download-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .download-btn.visible { display: block; }
+
+  /* ── MAIN LAYOUT ── */
+  .main {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  /* ── LEFT PANEL ── */
+  .left-panel {
+    width: 240px;
+    background: var(--panel);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    flex-shrink: 0;
+  }
+  .left-panel::-webkit-scrollbar { width: 4px; }
+  .left-panel::-webkit-scrollbar-thumb { background: var(--border); }
+
+  .panel-section {
+    border-bottom: 1px solid var(--border);
+    padding: 14px;
+  }
+  .panel-section-title {
+    font-family: var(--display);
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+
+  .tool-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .tool-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 8px 6px;
+    cursor: pointer;
+    text-align: center;
+    font-size: 11px;
+    line-height: 1.3;
+    color: var(--muted);
+    transition: all .15s;
+  }
+  .tool-item:hover { border-color: var(--accent2); color: var(--text); }
+  .tool-item.active {
+    border-color: var(--accent2);
+    background: rgba(101, 128, 240, .12);
+    color: var(--accent2);
+  }
+  .tool-item .icon { font-size: 16px; display: block; margin-bottom: 3px; }
+
+  /* ── CONTROLS PANEL ── */
+  .controls-panel {
+    width: 260px;
+    background: var(--panel);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    flex-shrink: 0;
+  }
+  .controls-panel::-webkit-scrollbar { width: 4px; }
+  .controls-panel::-webkit-scrollbar-thumb { background: var(--border); }
+
+  .ctrl-header {
+    padding: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .ctrl-title {
+    font-family: var(--display);
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .ctrl-sub {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .ctrl-body { padding: 14px; display: flex; flex-direction: column; gap: 14px; }
+
+  label.ctrl-label {
+    font-size: 11px;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 5px;
+  }
+  label.ctrl-label span { color: var(--accent); font-weight: 700; }
+
+  input[type=range] {
+    width: 100%;
+    accent-color: var(--accent);
+    cursor: pointer;
+    height: 4px;
+    border-radius: 2px;
+  }
+
+  select.ctrl-select {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 7px 10px;
+    border-radius: var(--radius);
+    font-family: var(--mono);
+    font-size: 12px;
+    cursor: pointer;
+    outline: none;
+  }
+  select.ctrl-select:focus { border-color: var(--accent2); }
+
+  .radio-group { display: flex; flex-direction: column; gap: 5px; }
+  .radio-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    padding: 6px 8px;
+    border-radius: var(--radius);
+    border: 1px solid transparent;
+    font-size: 12px;
+    color: var(--muted);
+    transition: all .12s;
+  }
+  .radio-item:hover { background: var(--surface); color: var(--text); }
+  .radio-item input { accent-color: var(--accent); }
+  .radio-item.selected { border-color: var(--accent2); background: rgba(101,128,240,.1); color: var(--accent2); }
+
+  .apply-btn {
+    width: 100%;
+    background: var(--accent2);
+    color: white;
+    border: none;
+    padding: 10px;
+    border-radius: var(--radius);
+    font-family: var(--display);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: .5px;
+    transition: opacity .15s;
+    margin-top: 4px;
+  }
+  .apply-btn:hover { opacity: .85; }
+  .apply-btn:disabled { opacity: .4; cursor: not-allowed; }
+
+  .reset-btn {
+    width: 100%;
+    background: none;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 8px;
+    border-radius: var(--radius);
+    font-family: var(--mono);
+    font-size: 11px;
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .reset-btn:hover { border-color: var(--accent3); color: var(--accent3); }
+
+  input[type=number].ctrl-input, input[type=text].ctrl-input {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 7px 10px;
+    border-radius: var(--radius);
+    font-family: var(--mono);
+    font-size: 12px;
+    outline: none;
+  }
+  input[type=number].ctrl-input:focus, input[type=text].ctrl-input:focus { border-color: var(--accent2); }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  input[type=color] { width: 100%; height: 36px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); cursor: pointer; padding: 2px; }
+
+  /* ── CANVAS AREA ── */
+  .canvas-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--bg);
+  }
+
+  .canvas-toolbar {
+    height: 40px;
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    gap: 12px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    flex-shrink: 0;
+  }
+  .view-toggle {
+    display: flex;
+    gap: 2px;
+    background: var(--bg);
+    padding: 2px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+  }
+  .view-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-family: var(--mono);
+    font-size: 11px;
+    cursor: pointer;
+    transition: all .12s;
+  }
+  .view-btn.active { background: var(--panel); color: var(--text); }
+  .canvas-info { color: var(--muted); font-size: 11px; margin-left: auto; }
+
+  .canvas-wrapper {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+    padding: 20px;
+  }
+
+  .drop-zone {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    border: 2px dashed var(--border);
+    border-radius: 12px;
+    width: 100%;
+    max-width: 480px;
+    padding: 60px 40px;
+    cursor: pointer;
+    transition: border-color .2s;
+  }
+  .drop-zone:hover, .drop-zone.drag-over { border-color: var(--accent); }
+  .drop-zone .dz-icon { font-size: 40px; color: var(--muted); }
+  .drop-zone .dz-title { font-family: var(--display); font-size: 18px; font-weight: 700; color: var(--text); }
+  .drop-zone .dz-sub { font-size: 12px; color: var(--muted); text-align: center; }
+
+  .preview-container {
+    display: none;
+    width: 100%;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+  }
+  .preview-container.visible { display: flex; }
+
+  .preview-side {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    max-height: 100%;
+  }
+  .preview-label {
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+  }
+  .preview-img {
+    max-width: 100%;
+    max-height: calc(100vh - 200px);
+    object-fit: contain;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+  }
+  .preview-divider {
+    width: 1px;
+    height: 200px;
+    background: var(--border);
+    flex-shrink: 0;
+  }
+
+  /* ── RIGHT PANEL ── */
+  .right-panel {
+    width: 220px;
+    background: var(--panel);
+    border-left: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    flex-shrink: 0;
+  }
+  .right-panel::-webkit-scrollbar { width: 4px; }
+  .right-panel::-webkit-scrollbar-thumb { background: var(--border); }
+
+  .info-section { padding: 14px; border-bottom: 1px solid var(--border); }
+  .info-title { font-family: var(--display); font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; color: var(--muted); margin-bottom: 10px; }
+  .info-row { display: flex; justify-content: space-between; margin-bottom: 5px; }
+  .info-key { color: var(--muted); font-size: 11px; }
+  .info-val { color: var(--text); font-size: 11px; font-weight: 700; }
+
+  .hist-canvas { width: 100%; border-radius: var(--radius); display: block; }
+
+  /* status bar */
+  .status-bar {
+    height: 26px;
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    gap: 16px;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+  .status-dot.processing { background: #f0c865; animation: pulse 1s infinite; }
+  .status-text { font-size: 11px; color: var(--muted); }
+
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .3; } }
+
+  /* spinner overlay */
+  .spinner-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(10,10,12,.7);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    z-index: 10;
+  }
+  .spinner-overlay.visible { display: flex; }
+  .spinner { width: 36px; height: 36px; border: 3px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin .7s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* toast */
+  .toast {
+    position: fixed;
+    bottom: 40px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: var(--panel);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 10px 20px;
+    border-radius: 99px;
+    font-size: 12px;
+    opacity: 0;
+    pointer-events: none;
+    transition: all .3s;
+    z-index: 999;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* History chips */
+  .history-list { display: flex; flex-direction: column; gap: 5px; }
+  .history-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 6px 10px;
+    font-size: 11px;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    transition: all .12s;
+  }
+  .history-item:hover { border-color: var(--accent2); color: var(--text); }
+  .history-item .h-name { color: var(--text); font-size: 11px; }
+  .history-revert { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 13px; }
+
+  .no-image-msg { color: var(--muted); font-size: 11px; text-align: center; padding: 20px; }
+
+  /* hidden file input */
+  #fileInput { display: none; }
+
+  /* scrollbar global */
+  ::-webkit-scrollbar { width: 4px; height: 4px; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="logo">DIP<span>.</span>Studio</div>
+  <div class="topbar-mid">
+    <button class="cat-btn active" data-cat="Adjustments">Adjustments</button>
+    <button class="cat-btn" data-cat="Transforms">Transforms</button>
+    <button class="cat-btn" data-cat="Filters">Filters</button>
+    <button class="cat-btn" data-cat="Artistic">Artistic</button>
+    <button class="cat-btn" data-cat="Cleanup">Cleanup</button>
+    <button class="cat-btn" data-cat="HDR">HDR</button>
+    <button class="cat-btn" data-cat="Background">Background</button>
+    <button class="cat-btn" data-cat="Compression">Compression</button>
+  </div>
+  <div class="topbar-right">
+    <button class="download-btn" id="downloadBtn">↓ Export</button>
+    <button class="upload-btn" onclick="document.getElementById('fileInput').click()">+ Upload Image</button>
+    <input type="file" id="fileInput" accept="image/*">
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- LEFT: tool items -->
+  <div class="left-panel" id="leftPanel">
+    <!-- filled by JS -->
+  </div>
+
+  <!-- CONTROLS -->
+  <div class="controls-panel" id="controlsPanel">
+    <div class="ctrl-header">
+      <div class="ctrl-title" id="ctrlTitle">Brightness</div>
+      <div class="ctrl-sub" id="ctrlSub">Adjust image luminance</div>
+    </div>
+    <div class="ctrl-body" id="ctrlBody">
+      <!-- filled by JS -->
+    </div>
+  </div>
+
+  <!-- CANVAS -->
+  <div class="canvas-area">
+    <div class="canvas-toolbar">
+      <div class="view-toggle">
+        <button class="view-btn active" id="btnSplit" onclick="setView('split')">Split</button>
+        <button class="view-btn" id="btnOriginal" onclick="setView('original')">Original</button>
+        <button class="view-btn" id="btnEdited" onclick="setView('edited')">Edited</button>
+      </div>
+      <div class="canvas-info" id="canvasInfo">No image loaded</div>
+    </div>
+    <div class="canvas-wrapper" id="canvasWrapper">
+      <div class="drop-zone" id="dropZone">
+        <div class="dz-icon">🖼️</div>
+        <div class="dz-title">Drop your image here</div>
+        <div class="dz-sub">JPG, PNG, JPEG · or click Upload above</div>
+      </div>
+      <div class="preview-container" id="previewContainer">
+        <div class="spinner-overlay" id="spinnerOverlay"><div class="spinner"></div></div>
+        <div class="preview-side" id="origSide">
+          <div class="preview-label">Original</div>
+          <img class="preview-img" id="origImg" src="" alt="original">
+        </div>
+        <div class="preview-divider" id="previewDivider"></div>
+        <div class="preview-side" id="editSide">
+          <div class="preview-label">Edited</div>
+          <img class="preview-img" id="editImg" src="" alt="edited">
+        </div>
+      </div>
+    </div>
+    <div class="status-bar">
+      <div class="status-dot" id="statusDot"></div>
+      <div class="status-text" id="statusText">Ready — upload an image to start</div>
+    </div>
+  </div>
+
+  <!-- RIGHT INFO PANEL -->
+  <div class="right-panel">
+    <div class="info-section">
+      <div class="info-title">Image Info</div>
+      <div class="info-row"><span class="info-key">Width</span><span class="info-val" id="infoW">—</span></div>
+      <div class="info-row"><span class="info-key">Height</span><span class="info-val" id="infoH">—</span></div>
+      <div class="info-row"><span class="info-key">Channels</span><span class="info-val" id="infoCh">—</span></div>
+      <div class="info-row"><span class="info-key">File Size</span><span class="info-val" id="infoSize">—</span></div>
+    </div>
+
+    <div class="info-section" id="compStatsSection" style="display:none">
+      <div class="info-title">Compression Stats</div>
+      <div class="info-row"><span class="info-key">Original</span><span class="info-val" id="compOrig">—</span></div>
+      <div class="info-row"><span class="info-key">Compressed</span><span class="info-val" id="compNew">—</span></div>
+      <div class="info-row"><span class="info-key">Reduction</span><span class="info-val" id="compRed">—</span></div>
+    </div>
+
+    <div class="info-section">
+      <div class="info-title">Histogram</div>
+      <canvas class="hist-canvas" id="histCanvas" width="192" height="80"></canvas>
+    </div>
+
+    <div class="info-section">
+      <div class="info-title">Edit History</div>
+      <div class="history-list" id="historyList">
+        <div class="no-image-msg">No edits yet</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API = "http://localhost:8000";
+
+// ── State ──────────────────────────────────────────────────────────────────
+let state = {
+  file: null,
+  origDataURL: null,
+  editDataURL: null,
+  currentTool: null,
+  currentCat: "Adjustments",
+  viewMode: "split",
+  history: [],
+  info: null,
+};
+
+// ── Tool Definitions ───────────────────────────────────────────────────────
+const TOOLS = {
+  Adjustments: [
+    { id:"brightness", label:"Brightness", icon:"☀️", sub:"Adjust luminance level",
+      controls: [{type:"slider", key:"val", label:"Value", min:-100, max:100, def:20}] },
+    { id:"contrast", label:"Contrast", icon:"◑", sub:"Adjust contrast ratio",
+      controls: [{type:"slider", key:"val", label:"Alpha", min:0.5, max:3.0, step:0.05, def:1.2}] },
+    { id:"gamma", label:"Gamma", icon:"γ", sub:"Non-linear luminance curve",
+      controls: [{type:"slider", key:"gamma", label:"Gamma", min:0.3, max:4.0, step:0.05, def:1.2}] },
+    { id:"saturation", label:"Saturation", icon:"🎨", sub:"Adjust color intensity",
+      controls: [{type:"slider", key:"scale", label:"Scale", min:0, max:4.0, step:0.05, def:1.2}] },
+    { id:"temperature", label:"Color Temp", icon:"🌡️", sub:"Warm/cool color shift",
+      controls: [{type:"slider", key:"temp", label:"Temperature (warm +)", min:-80, max:80, def:20}] },
+  ],
+  Transforms: [
+    { id:"rotate", label:"Rotate", icon:"↻", sub:"Rotate image by angle",
+      controls: [{type:"slider", key:"angle", label:"Angle", min:0, max:360, def:90}] },
+    { id:"flip", label:"Flip", icon:"⇆", sub:"Mirror image",
+      controls: [{type:"radio", key:"mode", label:"Direction",
+        options:[{label:"Horizontal", val:1},{label:"Vertical", val:0},{label:"Both", val:-1}], def:1}] },
+    { id:"resize", label:"Resize", icon:"⤢", sub:"Change image dimensions",
+      controls: [
+        {type:"number", key:"w", label:"Width (px)", def:null},
+        {type:"number", key:"h", label:"Height (px)", def:null}
+      ] },
+    { id:"crop", label:"Crop", icon:"✂️", sub:"Crop region (pixels)",
+      controls: [
+        {type:"number4", keys:["x1","y1","x2","y2"], labels:["X1","Y1","X2","Y2"], defs:[0,0,null,null]}
+      ] },
+    { id:"straighten", label:"Straighten", icon:"⊟", sub:"Fine rotation ±45°",
+      controls: [{type:"slider", key:"angle", label:"Angle", min:-45, max:45, step:0.5, def:0}] },
+  ],
+  Filters: [
+    { id:"filter", label:"Blur", icon:"〰️", sub:"Gaussian blur", params:{name:"Blur"} },
+    { id:"filter", label:"Motion Blur", icon:"💨", sub:"Directional blur", params:{name:"Motion Blur"} },
+    { id:"filter", label:"Sharpen", icon:"◈", sub:"Edge sharpening kernel", params:{name:"Sharpen"} },
+    { id:"filter", label:"Grayscale", icon:"⬛", sub:"Convert to grayscale", params:{name:"Grayscale"} },
+    { id:"filter", label:"Sepia", icon:"🟫", sub:"Warm brown tone", params:{name:"Sepia"} },
+    { id:"filter", label:"Vintage", icon:"📷", sub:"Retro vignette effect", params:{name:"Vintage"} },
+    { id:"filter", label:"Emboss", icon:"🗿", sub:"Relief emboss effect", params:{name:"Emboss"} },
+  ],
+  Artistic: [
+    { id:"artistic", label:"Sketch", icon:"✏️", sub:"Pencil sketch simulation", params:{mode:"Sketch"} },
+    { id:"artistic", label:"Pencil", icon:"🖊️", sub:"Soft pencil sketch", params:{mode:"Pencil Sketch"} },
+    { id:"artistic", label:"Cartoon", icon:"🎭", sub:"Cartoon edge + color", params:{mode:"Cartoon"} },
+    { id:"artistic", label:"Glow", icon:"✨", sub:"Soft glow overlay", params:{mode:"Glow"} },
+    { id:"artistic", label:"Edge Art", icon:"🔲", sub:"Canny edge artwork", params:{mode:"Edge Art"} },
+  ],
+  Cleanup: [
+    { id:"cleanup", label:"Denoise", icon:"🔇", sub:"NLM denoising", params:{mode:"Denoise"} },
+    { id:"cleanup", label:"Low Light", icon:"🌙", sub:"CLAHE enhancement", params:{mode:"Low Light"} },
+    { id:"cleanup", label:"Blur Reduce", icon:"🔍", sub:"Reduce blur artifacts", params:{mode:"Blur Reduction"} },
+    { id:"cleanup", label:"Spot Smooth", icon:"🧴", sub:"Bilateral smoothing", params:{mode:"Spot Smooth"} },
+  ],
+  HDR: [
+    { id:"hdr", label:"HDR Fusion", icon:"🌅", sub:"Exposure fusion blend", params:{mode:"Fusion"} },
+    { id:"hdr", label:"Dynamic Range", icon:"📊", sub:"CLAHE local contrast", params:{mode:"Dynamic Range"} },
+  ],
+  Background: [
+    { id:"bg_remove", label:"Remove BG", icon:"✂️", sub:"White threshold mask",
+      controls: [{type:"slider", key:"threshold", label:"Threshold", min:50, max:250, def:200}] },
+    { id:"bg_replace", label:"Replace BG", icon:"🖌️", sub:"Replace with color",
+      controls: [
+        {type:"slider", key:"threshold", label:"Threshold", min:50, max:250, def:200},
+        {type:"color", key:"color", label:"Background Color", def:"#00ff00"}
+      ] },
+  ],
+  Compression: [
+    { id:"compress", label:"JPEG Compress", icon:"📦", sub:"Quality-based JPEG",
+      controls: [
+        {type:"slider", key:"quality", label:"Quality", min:10, max:100, def:60},
+        {type:"select", key:"fmt", label:"Format", options:["jpg","png"], def:"jpg"}
+      ] },
+  ],
+};
+
+// ── Render Left Panel ───────────────────────────────────────────────────────
+function renderLeftPanel(cat) {
+  const tools = TOOLS[cat] || [];
+  const panel = document.getElementById("leftPanel");
+  panel.innerHTML = `<div class="panel-section">
+    <div class="panel-section-title">${cat}</div>
+    <div class="tool-grid" id="toolGrid">
+    ${tools.map((t, i) => `
+      <div class="tool-item ${i===0?'active':''}" data-idx="${i}" onclick="selectTool(${i})">
+        <span class="icon">${t.icon}</span>${t.label}
+      </div>`).join("")}
+    </div>
+  </div>`;
+  selectTool(0);
+}
+
+// ── Select Tool ─────────────────────────────────────────────────────────────
+function selectTool(idx) {
+  const tools = TOOLS[state.currentCat];
+  if (!tools) return;
+  const t = tools[idx];
+  state.currentTool = {idx, ...t};
+
+  document.querySelectorAll(".tool-item").forEach((el, i) => {
+    el.classList.toggle("active", i === idx);
+  });
+
+  document.getElementById("ctrlTitle").textContent = t.label;
+  document.getElementById("ctrlSub").textContent = t.sub;
+
+  renderControls(t);
+}
+
+function renderControls(t) {
+  const body = document.getElementById("ctrlBody");
+
+  // Tools with fixed params (no controls) — just an Apply button
+  if (!t.controls || t.controls.length === 0) {
+    body.innerHTML = `
+      <div style="color:var(--muted);font-size:11px;line-height:1.6">
+        ${t.sub}<br><br>Click Apply to process the image.
+      </div>
+      <button class="apply-btn" onclick="applyTool()">▶ Apply</button>
+      <button class="reset-btn" onclick="resetEdit()">↺ Reset</button>`;
+    return;
+  }
+
+  let html = "";
+  for (const c of t.controls) {
+    if (c.type === "slider") {
+      const step = c.step || 1;
+      html += `<div>
+        <label class="ctrl-label">${c.label} <span id="lbl_${c.key}">${c.def}</span></label>
+        <input type="range" id="ctrl_${c.key}" min="${c.min}" max="${c.max}" step="${step}" value="${c.def}"
+          oninput="document.getElementById('lbl_${c.key}').textContent=this.value">
+      </div>`;
+    } else if (c.type === "radio") {
+      html += `<div>
+        <label class="ctrl-label">${c.label}</label>
+        <div class="radio-group">
+        ${c.options.map(o => `
+          <label class="radio-item ${o.val==c.def?'selected':''}" onclick="this.parentNode.querySelectorAll('.radio-item').forEach(x=>x.classList.remove('selected'));this.classList.add('selected')">
+            <input type="radio" name="ctrl_${c.key}" value="${o.val}" ${o.val==c.def?'checked':''}> ${o.label}
+          </label>`).join("")}
+        </div>
+      </div>`;
+    } else if (c.type === "select") {
+      html += `<div>
+        <label class="ctrl-label">${c.label}</label>
+        <select class="ctrl-select" id="ctrl_${c.key}">
+          ${c.options.map(o=>`<option value="${o}" ${o===c.def?'selected':''}>${o.toUpperCase()}</option>`).join("")}
+        </select>
+      </div>`;
+    } else if (c.type === "number") {
+      const defVal = c.def !== null ? c.def : "";
+      html += `<div>
+        <label class="ctrl-label">${c.label}</label>
+        <input type="number" class="ctrl-input" id="ctrl_${c.key}" value="${defVal}" placeholder="auto">
+      </div>`;
+    } else if (c.type === "number4") {
+      html += `<div>
+        <label class="ctrl-label">${c.labels[0]} / ${c.labels[1]}</label>
+        <div class="two-col">
+          <input type="number" class="ctrl-input" id="ctrl_${c.keys[0]}" value="${c.defs[0]||0}" placeholder="0">
+          <input type="number" class="ctrl-input" id="ctrl_${c.keys[1]}" value="${c.defs[1]||0}" placeholder="0">
+        </div>
+        <label class="ctrl-label" style="margin-top:8px">${c.labels[2]} / ${c.labels[3]}</label>
+        <div class="two-col">
+          <input type="number" class="ctrl-input" id="ctrl_${c.keys[2]}" value="${c.defs[2]||''}" placeholder="auto">
+          <input type="number" class="ctrl-input" id="ctrl_${c.keys[3]}" value="${c.defs[3]||''}" placeholder="auto">
+        </div>
+      </div>`;
+    } else if (c.type === "color") {
+      html += `<div>
+        <label class="ctrl-label">${c.label}</label>
+        <input type="color" id="ctrl_${c.key}" value="${c.def}">
+      </div>`;
+    }
+  }
+
+  html += `<button class="apply-btn" onclick="applyTool()">▶ Apply</button>
+           <button class="reset-btn" onclick="resetEdit()">↺ Reset</button>`;
+  body.innerHTML = html;
+
+  // Set default resize values when image is loaded
+  if (state.info) {
+    const wEl = document.getElementById("ctrl_w");
+    const hEl = document.getElementById("ctrl_h");
+    if (wEl && !wEl.value) wEl.value = state.info.width;
+    if (hEl && !hEl.value) hEl.value = state.info.height;
+    const x2 = document.getElementById("ctrl_x2");
+    const y2 = document.getElementById("ctrl_y2");
+    if (x2 && !x2.value) x2.value = state.info.width;
+    if (y2 && !y2.value) y2.value = state.info.height;
+  }
+}
+
+// ── Collect Params ──────────────────────────────────────────────────────────
+function collectParams() {
+  const t = state.currentTool;
+  if (!t) return {};
+  // Fixed params
+  if (t.params) return {...t.params};
+  // Dynamic controls
+  const p = {};
+  for (const c of (t.controls || [])) {
+    if (c.type === "radio") {
+      const checked = document.querySelector(`input[name="ctrl_${c.key}"]:checked`);
+      p[c.key] = checked ? parseFloat(checked.value) : c.options[0].val;
+    } else if (c.type === "number4") {
+      for (const k of c.keys) {
+        const el = document.getElementById(`ctrl_${k}`);
+        p[k] = el && el.value !== "" ? parseInt(el.value) : (k.startsWith("x2")||k.startsWith("y2") ? (state.info ? (k==="x2"?state.info.width:state.info.height) : 9999) : 0);
+      }
+    } else {
+      const el = document.getElementById(`ctrl_${c.key}`);
+      if (el) p[c.key] = el.value;
+    }
+  }
+  return p;
+}
+
+// ── Apply Tool ──────────────────────────────────────────────────────────────
+async function applyTool() {
+  if (!state.file) { showToast("Upload an image first"); return; }
+  const t = state.currentTool;
+  if (!t) return;
+
+  setProcessing(true);
+  const params = collectParams();
+
+  const form = new FormData();
+  // Always use the current edited image as input
+  const sourceFile = state.editDataURL
+    ? dataURLtoFile(state.editDataURL, state.file.name)
+    : state.file;
+  form.append("file", sourceFile);
+  form.append("tool", t.id);
+  form.append("params", JSON.stringify(params));
+
+  try {
+    const res = await fetch(`${API}/process`, { method:"POST", body: form });
+    if (!res.ok) { const e = await res.json(); throw new Error(e.detail); }
+    const data = await res.json();
+
+    state.editDataURL = data.image;
+    state.info = data.info;
+
+    updatePreview();
+    updateInfo(data.info);
+
+    if (data.compressed_kb !== undefined) {
+      document.getElementById("compStatsSection").style.display = "";
+      document.getElementById("compOrig").textContent = data.original_kb + " KB";
+      document.getElementById("compNew").textContent = data.compressed_kb + " KB";
+      document.getElementById("compRed").textContent = data.reduction_pct + "%";
+    } else {
+      document.getElementById("compStatsSection").style.display = "none";
+    }
+
+    // History
+    addHistory(t.label, params);
+    setStatus(`${t.label} applied`);
+    document.getElementById("downloadBtn").classList.add("visible");
+
+    // Fetch histogram
+    fetchHistogram(sourceFile);
+
+  } catch(e) {
+    showToast("Error: " + e.message);
+    setStatus("Error — see console");
+  } finally {
+    setProcessing(false);
+  }
+}
+
+function dataURLtoFile(dataurl, filename) {
+  const arr = dataurl.split(",");
+  const mime = arr[0].match(/:(.*?);/)[1];
+  const bstr = atob(arr[1]);
+  let n = bstr.length;
+  const u8arr = new Uint8Array(n);
+  while(n--) u8arr[n] = bstr.charCodeAt(n);
+  return new File([u8arr], filename, {type: mime});
+}
+
+// ── Reset ──────────────────────────────────────────────────────────────────
+function resetEdit() {
+  state.editDataURL = null;
+  document.getElementById("editImg").src = state.origDataURL || "";
+  setStatus("Reset to original");
+  showToast("Reset to original");
+}
+
+// ── View Mode ──────────────────────────────────────────────────────────────
+function setView(mode) {
+  state.viewMode = mode;
+  ["split","original","edited"].forEach(v =>
+    document.getElementById("btn"+v.charAt(0).toUpperCase()+v.slice(1)).classList.toggle("active", v===mode)
+  );
+  updatePreview();
+}
+
+function updatePreview() {
+  const pc = document.getElementById("previewContainer");
+  const os = document.getElementById("origSide");
+  const es = document.getElementById("editSide");
+  const div = document.getElementById("previewDivider");
+
+  if (!state.origDataURL) return;
+
+  pc.classList.add("visible");
+  document.getElementById("dropZone").style.display = "none";
+
+  document.getElementById("origImg").src = state.origDataURL;
+  document.getElementById("editImg").src = state.editDataURL || state.origDataURL;
+
+  if (state.viewMode === "split") {
+    os.style.display = ""; es.style.display = ""; div.style.display = "";
+  } else if (state.viewMode === "original") {
+    os.style.display = ""; es.style.display = "none"; div.style.display = "none";
+  } else {
+    os.style.display = "none"; es.style.display = ""; div.style.display = "none";
+  }
+}
+
+// ── Image Upload ────────────────────────────────────────────────────────────
+function handleFile(file) {
+  if (!file.type.startsWith("image/")) { showToast("Please upload an image"); return; }
+  state.file = file;
+  state.editDataURL = null;
+  state.history = [];
+  renderHistory();
+
+  const reader = new FileReader();
+  reader.onload = e => {
+    state.origDataURL = e.target.result;
+    document.getElementById("previewContainer").classList.add("visible");
+    document.getElementById("dropZone").style.display = "none";
+    updatePreview();
+    // Update info from image
+    const img = new Image();
+    img.onload = () => {
+      state.info = {width: img.width, height: img.height, channels: 3, size_kb: (file.size/1024).toFixed(2)};
+      updateInfo(state.info);
+      document.getElementById("canvasInfo").textContent = `${img.width} × ${img.height} · ${(file.size/1024).toFixed(1)} KB`;
+    };
+    img.src = e.target.result;
+    setStatus("Image loaded — select a tool and click Apply");
+    fetchHistogram(file);
+  };
+  reader.readAsDataURL(file);
+
+  // Re-render controls to fill in width/height defaults
+  if (state.currentTool) renderControls(state.currentTool);
+}
+
+document.getElementById("fileInput").addEventListener("change", e => {
+  if (e.target.files[0]) handleFile(e.target.files[0]);
+});
+
+// Drag-drop
+const dropZone = document.getElementById("dropZone");
+document.getElementById("canvasWrapper").addEventListener("dragover", e => {
+  e.preventDefault(); dropZone.classList.add("drag-over");
+});
+document.getElementById("canvasWrapper").addEventListener("dragleave", () => {
+  dropZone.classList.remove("drag-over");
+});
+document.getElementById("canvasWrapper").addEventListener("drop", e => {
+  e.preventDefault(); dropZone.classList.remove("drag-over");
+  if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+});
+dropZone.addEventListener("click", () => document.getElementById("fileInput").click());
+
+// ── Download ────────────────────────────────────────────────────────────────
+document.getElementById("downloadBtn").addEventListener("click", () => {
+  const src = state.editDataURL || state.origDataURL;
+  if (!src) return;
+  const a = document.createElement("a");
+  a.href = src;
+  a.download = "dip_output.jpg";
+  a.click();
+  showToast("Image downloaded");
+});
+
+// ── Category Buttons ────────────────────────────────────────────────────────
+document.querySelectorAll(".cat-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".cat-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    state.currentCat = btn.dataset.cat;
+    renderLeftPanel(state.currentCat);
+  });
+});
+
+// ── Histogram ───────────────────────────────────────────────────────────────
+async function fetchHistogram(file) {
+  try {
+    const form = new FormData();
+    form.append("file", file);
+    const res = await fetch(`${API}/histogram`, {method:"POST", body: form});
+    if (!res.ok) return;
+    const data = await res.json();
+    drawHistogram(data);
+  } catch(e) { /* silent */ }
+}
+
+function drawHistogram(data) {
+  const canvas = document.getElementById("histCanvas");
+  const ctx = canvas.getContext("2d");
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  const max = Math.max(
+    ...data.red, ...data.green, ...data.blue
+  );
+  const w = canvas.width, h = canvas.height;
+  const bw = w / 64;
+
+  const channels = [
+    {data: data.blue,  color: "rgba(101,128,240,0.7)"},
+    {data: data.green, color: "rgba(100,200,120,0.7)"},
+    {data: data.red,   color: "rgba(240,101,128,0.7)"},
+  ];
+
+  for (const ch of channels) {
+    ctx.beginPath();
+    ctx.fillStyle = ch.color;
+    for (let i=0; i<64; i++) {
+      const barH = (ch.data[i] / max) * h;
+      ctx.fillRect(i * bw, h - barH, bw - 0.5, barH);
+    }
+  }
+}
+
+// ── Info Update ─────────────────────────────────────────────────────────────
+function updateInfo(info) {
+  document.getElementById("infoW").textContent = info.width + " px";
+  document.getElementById("infoH").textContent = info.height + " px";
+  document.getElementById("infoCh").textContent = info.channels;
+  document.getElementById("infoSize").textContent = info.size_kb + " KB";
+}
+
+// ── History ─────────────────────────────────────────────────────────────────
+function addHistory(label, params) {
+  state.history.unshift({label, params, dataURL: state.editDataURL});
+  if (state.history.length > 10) state.history.pop();
+  renderHistory();
+}
+
+function renderHistory() {
+  const list = document.getElementById("historyList");
+  if (state.history.length === 0) {
+    list.innerHTML = `<div class="no-image-msg">No edits yet</div>`;
+    return;
+  }
+  list.innerHTML = state.history.map((h, i) => `
+    <div class="history-item" onclick="revertHistory(${i})">
+      <span class="h-name">${h.label}</span>
+      <button class="history-revert" title="Revert to this step">↩</button>
+    </div>`).join("");
+}
+
+function revertHistory(idx) {
+  state.editDataURL = state.history[idx].dataURL;
+  updatePreview();
+  showToast("Reverted to: " + state.history[idx].label);
+}
+
+// ── UI Helpers ──────────────────────────────────────────────────────────────
+function setProcessing(v) {
+  document.getElementById("spinnerOverlay").classList.toggle("visible", v);
+  document.getElementById("statusDot").classList.toggle("processing", v);
+  document.querySelector(".apply-btn")?.toggleAttribute("disabled", v);
+}
+
+function setStatus(msg) {
+  document.getElementById("statusText").textContent = msg;
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2500);
+}
+
+// ── Init ─────────────────────────────────────────────────────────────────────
+renderLeftPanel("Adjustments");
+</script>
+</body>
+</html>
